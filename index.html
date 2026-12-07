@@ -10,6 +10,8 @@
   <meta name="apple-mobile-web-app-title" content="모임 정산" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="theme-color" content="#f8fafc" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <meta name="description" content="맘에 드는 게 없어서 만들어버린 모임정산 · 건별 인원·제외 금액 자동 N빵" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://tangomaru.github.io/Jeongsan/" />
@@ -47,7 +49,7 @@
       --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
       --radius: 14px;
       --radius-sm: 10px;
-      --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+      --font-sans: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
     }
 
@@ -1535,7 +1537,7 @@
       const INNER_W = W - PAD * 2;
       const SCALE = 2;
 
-      const fontSans = 'Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif';
+      const fontSans = '"Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif';
       const fontMono = '"JetBrains Mono", ui-monospace, monospace';
 
       // Measure required height dynamically
