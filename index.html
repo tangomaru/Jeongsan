@@ -121,67 +121,31 @@
       margin: 0;
     }
 
-    /* Meetup selector strip */
-    .meetup-strip-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 16px;
-      min-width: 0;
-    }
-
-    .meetup-strip {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      padding: 2px 0;
-      flex: 1;
-      min-width: 0;
-    }
-
-    .meetup-strip::-webkit-scrollbar {
-      display: none;
-    }
-
-    .meetup-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-secondary);
-      font-size: 13.5px;
-      font-weight: 600;
-      white-space: nowrap;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .meetup-pill.active {
-      background: var(--blue);
-      border-color: var(--blue);
-      color: #ffffff;
-      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.22);
-    }
-
     .btn-add-meetup {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 8px 12px;
+      padding: 9px 15px;
       border-radius: 999px;
-      border: 1px dashed var(--border-strong);
-      background: var(--surface);
-      color: var(--blue);
-      font-size: 13px;
-      font-weight: 600;
+      border: none;
+      background: var(--blue);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
       white-space: nowrap;
       cursor: pointer;
       flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.22);
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-add-meetup:hover {
+      background: var(--blue-hover);
+    }
+
+    .btn-add-meetup:active {
+      transform: scale(0.98);
     }
 
     /* Layout grid on wide screens */
@@ -796,6 +760,174 @@
     .btn-danger:hover {
       background: #b91c1c;
     }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    /* Meetup list view */
+    .list-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 4px 0 12px;
+    }
+
+    .list-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .meetup-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .meetup-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 15px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+    }
+
+    .meetup-card:hover {
+      border-color: var(--blue-border);
+      box-shadow: var(--shadow-md);
+    }
+
+    .meetup-card:active {
+      transform: scale(0.99);
+    }
+
+    .mc-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-border);
+      color: var(--blue);
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .mc-main {
+      display: block;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .mc-title {
+      display: block;
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mc-meta {
+      display: block;
+      margin-top: 2px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .mc-names {
+      display: block;
+      margin-top: 2px;
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mc-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .mc-amount {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--blue);
+      white-space: nowrap;
+    }
+
+    .mc-chevron {
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    /* Detail view navigation */
+    .detail-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 12px;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 10px 7px 6px;
+      border: none;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-back:hover {
+      background: var(--blue-border);
+    }
+
+    .detail-title-row {
+      margin: 0 0 14px;
+    }
+
+    .detail-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      word-break: keep-all;
+    }
+
+    .detail-sub {
+      margin: 3px 0 0;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
   </style>
 </head>
 <body>
@@ -813,15 +945,34 @@
           <p class="brand-sub">건별 인원·제외 금액 자동 N빵 계산기</p>
         </div>
       </div>
-      <div id="meetupManageWrap"></div>
-    </div>
-
-    <div class="meetup-strip-wrap">
-      <div class="meetup-strip" id="meetupStrip"></div>
       <button class="btn-add-meetup" id="btnNewMeetup">+ 새 모임</button>
     </div>
 
-    <div class="main-grid">
+    <!-- List view: first screen on every open -->
+    <section id="listView">
+      <div class="list-head">
+        <h2 class="list-title">내 모임</h2>
+        <span class="count-badge" id="meetupCount">0개</span>
+      </div>
+      <div class="meetup-cards" id="meetupCards"></div>
+    </section>
+
+    <!-- Detail view: one meetup's settlement -->
+    <section id="detailView" hidden>
+      <div class="detail-nav">
+        <button type="button" class="btn-back" id="btnBackToList">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+          모임 목록
+        </button>
+        <div id="meetupManageWrap"></div>
+      </div>
+
+      <div class="detail-title-row">
+        <h2 class="detail-title" id="detailTitle"></h2>
+        <p class="detail-sub" id="detailSub"></p>
+      </div>
+
+      <div class="main-grid">
       <!-- Left Column: Members & Expenses -->
       <div>
         <div class="card">
@@ -859,7 +1010,8 @@
       <div class="sticky-col">
         <div class="receipt-card" id="receiptCard"></div>
       </div>
-    </div>
+      </div>
+    </section>
   </div>
 
   <!-- New Meetup Modal -->
@@ -1074,16 +1226,27 @@
       activeMeetupId = meetupIds[0];
     }
     let confirmDeleteMeetup = false;
+    // Always start on the meetup list: a refresh must never drop straight into a detail.
+    let currentView = 'list';
 
     function getActiveMeetup() {
       return loadMeetup(activeMeetupId);
     }
 
-    function setActiveMeetupId(id) {
+    function openMeetupDetail(id) {
       activeMeetupId = id;
       confirmDeleteMeetup = false;
       sessionStorage.setItem('active_meetup', id);
+      currentView = 'detail';
       renderAll();
+      window.scrollTo(0, 0);
+    }
+
+    function showMeetupList() {
+      confirmDeleteMeetup = false;
+      currentView = 'list';
+      renderAll();
+      window.scrollTo(0, 0);
     }
 
     // Settlement math
@@ -1223,10 +1386,25 @@
     // Renderers
     function renderAll() {
       meetupIds = getAllMeetupIds();
-      const meetup = getActiveMeetup();
-      if (!meetup) return;
+      const isDetail = currentView === 'detail';
+      const meetup = isDetail ? loadMeetup(activeMeetupId) : null;
 
-      renderMeetupStrip();
+      if (isDetail && !meetup) {
+        currentView = 'list';
+        renderAll();
+        return;
+      }
+
+      document.getElementById('listView').hidden = isDetail;
+      document.getElementById('detailView').hidden = !isDetail;
+      document.getElementById('btnNewMeetup').style.display = isDetail ? 'none' : 'inline-flex';
+
+      if (!isDetail) {
+        renderMeetupList();
+        return;
+      }
+
+      renderDetailHeader(meetup);
       renderManageWrap(meetup);
       renderMembers(meetup);
       const calc = calculateSettlement(meetup);
@@ -1234,18 +1412,59 @@
       renderReceipt(meetup, calc);
     }
 
-    function renderMeetupStrip() {
-      const strip = document.getElementById('meetupStrip');
-      strip.innerHTML = '';
+    function meetupTotal(meetup) {
+      return (meetup.expenses || []).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+    }
+
+    function memberSummary(members) {
+      if (!members || members.length === 0) return '참여 인원 없음';
+      const shown = members.slice(0, 4).join(' · ');
+      return members.length > 4 ? `${shown} 외 ${members.length - 4}명` : shown;
+    }
+
+    function renderMeetupList() {
+      document.getElementById('meetupCount').textContent = `${meetupIds.length}개`;
+      const wrap = document.getElementById('meetupCards');
+      wrap.innerHTML = '';
+
+      if (meetupIds.length === 0) {
+        wrap.innerHTML = '<div class="empty-state">아직 만든 모임이 없어요.<br>오른쪽 위 <b>+ 새 모임</b>을 눌러 시작해 보세요.</div>';
+        return;
+      }
+
       meetupIds.forEach(id => {
         const m = loadMeetup(id);
         if (!m) return;
-        const btn = document.createElement('button');
-        btn.className = 'meetup-pill' + (id === activeMeetupId ? ' active' : '');
-        btn.textContent = m.title;
-        btn.onclick = () => setActiveMeetupId(id);
-        strip.appendChild(btn);
+        const members = m.members || [];
+        const expenses = m.expenses || [];
+        const letter = String(m.title || '모').trim().charAt(0) || '모';
+
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'meetup-card';
+        card.innerHTML = `
+          <span class="mc-badge">${escapeHtml(letter)}</span>
+          <span class="mc-main">
+            <span class="mc-title">${escapeHtml(m.title || '이름 없는 모임')}</span>
+            <span class="mc-meta">참여 ${members.length}명 · 결제 ${expenses.length}건</span>
+            <span class="mc-names">${escapeHtml(memberSummary(members))}</span>
+          </span>
+          <span class="mc-right">
+            <span class="mc-amount num-font">${formatWon(meetupTotal(m))}</span>
+            <svg class="mc-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+          </span>
+        `;
+        card.onclick = () => openMeetupDetail(id);
+        wrap.appendChild(card);
       });
+    }
+
+    function renderDetailHeader(meetup) {
+      document.getElementById('detailTitle').textContent = meetup.title || '이름 없는 모임';
+      const members = meetup.members || [];
+      const expenses = meetup.expenses || [];
+      document.getElementById('detailSub').textContent =
+        `${members.length}명 · 결제 ${expenses.length}건 · 총 ${formatWon(meetupTotal(meetup))}`;
     }
 
     function renderManageWrap(meetup) {
@@ -1285,7 +1504,12 @@
           const nextOrder = loadOrder().filter(x => x !== meetup.id);
           saveOrder(nextOrder);
           meetupIds = getAllMeetupIds();
-          setActiveMeetupId(meetupIds[0]);
+          confirmDeleteMeetup = false;
+          if (meetupIds.length > 0) {
+            activeMeetupId = meetupIds[0];
+            sessionStorage.setItem('active_meetup', activeMeetupId);
+          }
+          showMeetupList();
           showToast('모임을 삭제했어요');
         };
         const cancel = document.createElement('button');
@@ -1856,9 +2080,12 @@
       order.push(id);
       saveOrder(order);
       meetupModal.classList.remove('open');
-      setActiveMeetupId(id);
+      openMeetupDetail(id);
       showToast('새 모임을 만들었어요');
     };
+
+    // Back to the meetup list from a detail view
+    document.getElementById('btnBackToList').onclick = showMeetupList;
 
     // Expense Modal
     const expenseModal = document.getElementById('expenseModal');
