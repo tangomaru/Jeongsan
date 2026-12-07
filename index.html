@@ -1,0 +1,1989 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>모임 정산</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="모임 정산" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#f8fafc" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-muted: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --blue: #2563eb;
+      --blue-hover: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --blue-border: #bfdbfe;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --green: #059669;
+      --green-soft: #ecfdf5;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    body {
+      padding-bottom: calc(36px + env(safe-area-inset-bottom));
+    }
+
+    .app-shell {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px 16px 24px;
+    }
+
+    /* Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-border);
+      color: var(--blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* Meetup selector strip */
+    .meetup-strip-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      min-width: 0;
+    }
+
+    .meetup-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px 0;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .meetup-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .meetup-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .meetup-pill.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.22);
+    }
+
+    .btn-add-meetup {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px dashed var(--border-strong);
+      background: var(--surface);
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Layout grid on wide screens */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 780px) {
+      .main-grid {
+        grid-template-columns: 1.15fr 0.85fr;
+        align-items: start;
+      }
+      .sticky-col {
+        position: sticky;
+        top: 16px;
+      }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card + .card {
+      margin-top: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .count-badge {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--blue);
+      background: var(--blue-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 9px 14px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--blue-hover);
+    }
+
+    .btn-soft {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .btn-ghost {
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+    }
+
+    .btn-danger-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 8px;
+    }
+
+    .btn-danger-ghost:hover {
+      color: var(--red);
+      background: var(--red-soft);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12.5px;
+      border-radius: 8px;
+    }
+
+    /* Inputs */
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .num-font {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Member Chips */
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .member-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .member-chip .remove-x {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(100, 116, 139, 0.16);
+      color: var(--text-secondary);
+      font-size: 11px;
+      cursor: pointer;
+      padding: 0;
+      line-height: 1;
+    }
+
+    .member-chip .remove-x:hover {
+      background: var(--red);
+      color: #ffffff;
+    }
+
+    /* Selectable chips inside expense */
+    .select-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      user-select: none;
+    }
+
+    .select-chip.selected {
+      background: var(--blue-soft);
+      border-color: var(--blue);
+      color: var(--blue);
+      font-weight: 600;
+    }
+
+    .select-chip.excluded {
+      background: var(--red-soft);
+      border-color: #fecaca;
+      color: var(--red);
+      font-weight: 600;
+    }
+
+    /* Expense list */
+    .expense-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .expense-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+      background: var(--surface);
+      transition: border-color 0.15s ease;
+    }
+
+    .expense-item:hover {
+      border-color: var(--border-strong);
+    }
+
+    .expense-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .expense-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0 0 3px;
+    }
+
+    .expense-meta {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .payer-tag {
+      background: var(--surface-muted);
+      color: var(--text);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    .expense-amount {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .expense-participants {
+      margin-top: 9px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .mini-tag {
+      font-size: 11.5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-weight: 600;
+    }
+
+    .exclusion-tags {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .exclusion-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: var(--red-soft);
+      color: var(--red);
+      width: fit-content;
+    }
+
+    .expense-actions {
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .per-person-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Receipt Summary Card */
+    .receipt-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+
+    .receipt-header {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: #ffffff;
+      padding: 16px;
+    }
+
+    .receipt-label {
+      font-size: 12px;
+      opacity: 0.85;
+      margin-bottom: 4px;
+    }
+
+    .receipt-total {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .receipt-sub {
+      font-size: 12.5px;
+      opacity: 0.9;
+      margin-top: 4px;
+    }
+
+    .receipt-body {
+      padding: 16px;
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 0 0 10px;
+    }
+
+    .transfer-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .transfer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 12px;
+      border-radius: 10px;
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-border);
+      gap: 8px;
+    }
+
+    .transfer-who {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      flex-wrap: wrap;
+    }
+
+    .transfer-arrow {
+      color: var(--blue);
+      font-weight: 700;
+    }
+
+    .transfer-amt {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--blue);
+      white-space: nowrap;
+    }
+
+    .balance-table {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .balance-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--surface-muted);
+      font-size: 13.5px;
+    }
+
+    .balance-name {
+      font-weight: 600;
+    }
+
+    .balance-detail {
+      text-align: right;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    /* Modal / Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 500px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.18);
+      padding-bottom: calc(18px + env(safe-area-inset-bottom));
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .excl-box {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 11px;
+      margin-top: 8px;
+    }
+
+    .excl-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .excl-row:last-child {
+      padding-bottom: 0;
+      margin-bottom: 0;
+      border-bottom: none;
+    }
+
+    .excl-inputs {
+      display: grid;
+      grid-template-columns: 1fr 110px auto;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 12px;
+      color: var(--text-muted);
+      font-size: 13.5px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(22px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 200;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .inline-confirm {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .error-text {
+      color: var(--red);
+      font-size: 12px;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="top-bar">
+      <div class="brand">
+        <div class="brand-badge">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/>
+            <path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">모임 정산</h1>
+          <p class="brand-sub">건별 인원·제외 금액 자동 N빵 계산기</p>
+        </div>
+      </div>
+      <div id="meetupManageWrap"></div>
+    </div>
+
+    <div class="meetup-strip-wrap">
+      <div class="meetup-strip" id="meetupStrip"></div>
+      <button class="btn-add-meetup" id="btnNewMeetup">+ 새 모임</button>
+    </div>
+
+    <div class="main-grid">
+      <!-- Left Column: Members & Expenses -->
+      <div>
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">참여 인원 <span class="count-badge" id="memberCount">0명</span></h2>
+          </div>
+          <div class="chip-wrap" id="memberList" style="margin-bottom: 12px;"></div>
+          <form class="input-row" id="addMemberForm">
+            <input type="text" id="newMemberName" placeholder="친구 이름 입력 (예: 지훈)" maxlength="16" />
+            <button type="submit" class="btn btn-soft" style="white-space: nowrap;">추가</button>
+          </form>
+          <div id="remainderSettingRow" style="margin-top: 12px; padding-top: 11px; border-top: 1px dashed var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;">
+            <span style="font-size: 13px; font-weight: 600; color: var(--text-secondary);">자투리 금액 부담</span>
+            <div style="display: flex; gap: 6px; align-items: center;">
+              <select id="remainderOwnerSelect" style="width: auto; padding: 6px 10px; font-size: 13px;"></select>
+              <select id="roundingUnitSelect" style="width: auto; padding: 6px 10px; font-size: 13px;">
+                <option value="10">10원 단위 맞춤</option>
+                <option value="100">100원 단위 맞춤</option>
+                <option value="1">1원 나눗셈 나머지</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">결제 내역 <span class="count-badge" id="expenseCount">0건</span></h2>
+            <button class="btn btn-primary btn-sm" id="btnAddExpense">+ 결제 추가</button>
+          </div>
+          <div class="expense-list" id="expenseList"></div>
+        </div>
+      </div>
+
+      <!-- Right Column: Receipt & Settlement -->
+      <div class="sticky-col">
+        <div class="receipt-card" id="receiptCard"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Meetup Modal -->
+  <div class="modal-backdrop" id="meetupModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title" id="meetupModalTitle">새 모임 만들기</h3>
+        <button class="btn btn-ghost btn-sm" id="closeMeetupModal">닫기</button>
+      </div>
+      <form id="meetupForm">
+        <div class="field">
+          <label class="field-label">모임 이름</label>
+          <input type="text" id="meetupTitleInput" placeholder="예: 12월 송년회, 검단 캠핑 모임" maxlength="30" required />
+        </div>
+        <div class="field" id="initialMembersField">
+          <label class="field-label">초기 인원 (쉼표로 구분, 선택)</label>
+          <input type="text" id="meetupMembersInput" placeholder="예: 종환, 민수, 지훈, 수진" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px;">저장하기</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Expense Modal -->
+  <div class="modal-backdrop" id="expenseModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title" id="expenseModalTitle">결제 건 추가</h3>
+        <button class="btn btn-ghost btn-sm" id="closeExpenseModal">닫기</button>
+      </div>
+      <form id="expenseForm">
+        <div class="field">
+          <label class="field-label">결제 항목</label>
+          <input type="text" id="expTitle" placeholder="예: 1차 삼겹살, 2차 호프, 카페" maxlength="30" required />
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div class="field">
+            <label class="field-label">총 결제 금액 (원)</label>
+            <input type="number" id="expAmount" class="num-font" placeholder="120000" min="1" step="1" required />
+          </div>
+          <div class="field">
+            <label class="field-label">결제한 사람</label>
+            <select id="expPayer" required></select>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label">
+            <span>이 결제에 참여한 인원</span>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnToggleAllMembers" style="padding: 3px 8px; font-size: 11.5px;">전체 선택</button>
+          </div>
+          <div class="chip-wrap" id="expParticipants"></div>
+          <div class="error-text" id="expParticipantErr" style="display:none;">최소 1명은 선택해야 해요.</div>
+        </div>
+
+        <div class="field">
+          <div class="field-label">
+            <span>제외할 금액 (술값·특정 메뉴 빼기)</span>
+            <button type="button" class="btn btn-soft btn-sm" id="btnAddExcl">+ 제외 항목</button>
+          </div>
+          <div id="exclContainer"></div>
+          <div class="error-text" id="expExclErr" style="display:none;"></div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; margin-top: 4px;">결제 건 저장</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const KEY_PREFIX = 'meetup:';
+    const ORDER_KEY = 'meetup_order';
+
+    function uid() {
+      return 'm_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+    }
+
+    function formatWon(n) {
+      return Math.round(n).toLocaleString('ko-KR') + '원';
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2000);
+    }
+
+    function loadOrder() {
+      try {
+        const raw = localStorage.getItem(ORDER_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveOrder(order) {
+      localStorage.setItem(ORDER_KEY, JSON.stringify(order));
+    }
+
+    function loadMeetup(id) {
+      try {
+        const raw = localStorage.getItem(KEY_PREFIX + id);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveMeetup(meetup) {
+      localStorage.setItem(KEY_PREFIX + meetup.id, JSON.stringify(meetup));
+    }
+
+    function getAllMeetupIds() {
+      const order = loadOrder();
+      const existing = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith(KEY_PREFIX)) {
+          existing.push(k.slice(KEY_PREFIX.length));
+        }
+      }
+      const merged = order.filter(id => existing.includes(id));
+      for (const id of existing) {
+        if (!merged.includes(id)) merged.push(id);
+      }
+      return merged;
+    }
+
+    function seedInitialIfNeeded() {
+      const ids = getAllMeetupIds();
+      if (ids.length > 0) return ids;
+
+      const sampleId = 'sample_year_end';
+      const sample = {
+        id: sampleId,
+        title: '연말 모임 (예시)',
+        members: ['종환', '민수', '지훈', '수진'],
+        expenses: [
+          {
+            id: 'e1',
+            title: '1차 삼겹살 & 소주',
+            amount: 120000,
+            payer: '종환',
+            participants: ['종환', '민수', '지훈', '수진'],
+            exclusions: [
+              { label: '술값', amount: 30000, excluded: ['민수'] }
+            ]
+          },
+          {
+            id: 'e2',
+            title: '2차 카페',
+            amount: 21000,
+            payer: '민수',
+            participants: ['종환', '민수', '수진'],
+            exclusions: []
+          }
+        ]
+      };
+      saveMeetup(sample);
+      saveOrder([sampleId]);
+      return [sampleId];
+    }
+
+    // State
+    let meetupIds = seedInitialIfNeeded();
+    let activeMeetupId = sessionStorage.getItem('active_meetup') || meetupIds[0];
+    if (!meetupIds.includes(activeMeetupId)) {
+      activeMeetupId = meetupIds[0];
+    }
+    let confirmDeleteMeetup = false;
+
+    function getActiveMeetup() {
+      return loadMeetup(activeMeetupId);
+    }
+
+    function setActiveMeetupId(id) {
+      activeMeetupId = id;
+      confirmDeleteMeetup = false;
+      sessionStorage.setItem('active_meetup', id);
+      renderAll();
+    }
+
+    // Settlement math
+    // Returns:
+    // - expenseBreakdowns: map expenseId -> { perPerson: {name: amt}, valid: bool, error: string|null }
+    // - paid: { name: totalPaid }
+    // - owed: { name: totalShare }
+    // - net: { name: paid - owed }
+    // - transfers: [{ from, to, amount }]
+    function getRemainderOwner(meetup) {
+      const members = meetup.members || [];
+      if (meetup.remainderOwner && members.includes(meetup.remainderOwner)) {
+        return meetup.remainderOwner;
+      }
+      if (members.includes('종환')) return '종환';
+      return members[0] || '';
+    }
+
+    function calculateSettlement(meetup) {
+      const members = meetup.members || [];
+      const paid = {};
+      const owed = {};
+      members.forEach(m => { paid[m] = 0; owed[m] = 0; });
+
+      const owner = getRemainderOwner(meetup);
+      const unit = Number(meetup.roundingUnit) || 10;
+
+      const expenseBreakdowns = {};
+
+      for (const exp of (meetup.expenses || [])) {
+        const parts = (exp.participants || []).filter(m => members.includes(m));
+        const total = Number(exp.amount) || 0;
+        if (members.includes(exp.payer)) {
+          paid[exp.payer] += total;
+        }
+
+        const perPerson = {};
+        parts.forEach(m => { perPerson[m] = 0; });
+
+        if (parts.length === 0) {
+          expenseBreakdowns[exp.id] = { perPerson, valid: false, error: '참여 인원 없음' };
+          continue;
+        }
+
+        const excls = exp.exclusions || [];
+        let exclSum = 0;
+        let hasError = false;
+        let errMsg = null;
+
+        for (const ex of excls) {
+          const exAmt = Number(ex.amount) || 0;
+          if (exAmt <= 0) continue;
+          exclSum += exAmt;
+          const excludedSet = new Set(ex.excluded || []);
+          const drinkers = parts.filter(m => !excludedSet.has(m));
+          if (drinkers.length === 0) {
+            hasError = true;
+            errMsg = `"${ex.label || '제외 항목'}"을 부담할 사람이 없어요`;
+            break;
+          }
+          const share = exAmt / drinkers.length;
+          drinkers.forEach(m => { perPerson[m] += share; });
+        }
+
+        if (exclSum > total) {
+          hasError = true;
+          errMsg = '제외 금액 합계가 총 결제 금액보다 커요';
+        }
+
+        if (hasError) {
+          expenseBreakdowns[exp.id] = { perPerson, valid: false, error: errMsg };
+          continue;
+        }
+
+        const common = total - exclSum;
+        const commonShare = common / parts.length;
+        parts.forEach(m => { perPerson[m] += commonShare; });
+
+        // Round everyone else down to `unit`, and assign exact remainder to `targetOwner`
+        const targetOwner = parts.includes(owner)
+          ? owner
+          : (parts.includes(exp.payer) ? exp.payer : parts[0]);
+
+        const rounded = {};
+        let sumOthers = 0;
+        parts.forEach(m => {
+          if (m === targetOwner) return;
+          const val = unit > 1
+            ? Math.floor(perPerson[m] / unit) * unit
+            : Math.floor(perPerson[m]);
+          rounded[m] = val;
+          sumOthers += val;
+        });
+        rounded[targetOwner] = Math.round(total - sumOthers);
+
+        parts.forEach(m => {
+          owed[m] += rounded[m];
+        });
+
+        expenseBreakdowns[exp.id] = { perPerson: rounded, valid: true, error: null };
+      }
+
+      const net = {};
+      members.forEach(m => {
+        net[m] = Math.round(paid[m] - owed[m]);
+      });
+
+      // Greedy minimal transfers
+      const creditors = [];
+      const debtors = [];
+      members.forEach(m => {
+        if (net[m] > 0) creditors.push({ name: m, amount: net[m] });
+        else if (net[m] < 0) debtors.push({ name: m, amount: -net[m] });
+      });
+
+      creditors.sort((a, b) => b.amount - a.amount);
+      debtors.sort((a, b) => b.amount - a.amount);
+
+      const transfers = [];
+      let ci = 0, di = 0;
+      while (ci < creditors.length && di < debtors.length) {
+        const c = creditors[ci];
+        const d = debtors[di];
+        const amt = Math.min(c.amount, d.amount);
+        if (amt > 0) {
+          transfers.push({ from: d.name, to: c.name, amount: amt });
+        }
+        c.amount -= amt;
+        d.amount -= amt;
+        if (c.amount === 0) ci++;
+        if (d.amount === 0) di++;
+      }
+
+      return { expenseBreakdowns, paid, owed, net, transfers };
+    }
+
+    // Renderers
+    function renderAll() {
+      meetupIds = getAllMeetupIds();
+      const meetup = getActiveMeetup();
+      if (!meetup) return;
+
+      renderMeetupStrip();
+      renderManageWrap(meetup);
+      renderMembers(meetup);
+      const calc = calculateSettlement(meetup);
+      renderExpenses(meetup, calc);
+      renderReceipt(meetup, calc);
+    }
+
+    function renderMeetupStrip() {
+      const strip = document.getElementById('meetupStrip');
+      strip.innerHTML = '';
+      meetupIds.forEach(id => {
+        const m = loadMeetup(id);
+        if (!m) return;
+        const btn = document.createElement('button');
+        btn.className = 'meetup-pill' + (id === activeMeetupId ? ' active' : '');
+        btn.textContent = m.title;
+        btn.onclick = () => setActiveMeetupId(id);
+        strip.appendChild(btn);
+      });
+    }
+
+    function renderManageWrap(meetup) {
+      const wrap = document.getElementById('meetupManageWrap');
+      wrap.innerHTML = '';
+      wrap.style.display = 'flex';
+      wrap.style.alignItems = 'center';
+      wrap.style.gap = '6px';
+
+      const renameBtn = document.createElement('button');
+      renameBtn.className = 'btn btn-ghost btn-sm';
+      renameBtn.textContent = '이름 수정';
+      renameBtn.onclick = () => openRenameMeetupModal(meetup);
+      wrap.appendChild(renameBtn);
+
+      if (meetupIds.length <= 1) return;
+
+      if (!confirmDeleteMeetup) {
+        const delBtn = document.createElement('button');
+        delBtn.className = 'btn btn-danger-ghost btn-sm';
+        delBtn.textContent = '모임 삭제';
+        delBtn.onclick = () => {
+          confirmDeleteMeetup = true;
+          renderManageWrap(meetup);
+        };
+        wrap.appendChild(delBtn);
+      } else {
+        const box = document.createElement('div');
+        box.className = 'inline-confirm';
+        const ok = document.createElement('button');
+        ok.className = 'btn btn-sm';
+        ok.style.background = 'var(--red)';
+        ok.style.color = '#fff';
+        ok.textContent = '삭제 확인';
+        ok.onclick = () => {
+          localStorage.removeItem(KEY_PREFIX + meetup.id);
+          const nextOrder = loadOrder().filter(x => x !== meetup.id);
+          saveOrder(nextOrder);
+          meetupIds = getAllMeetupIds();
+          setActiveMeetupId(meetupIds[0]);
+          showToast('모임을 삭제했어요');
+        };
+        const cancel = document.createElement('button');
+        cancel.className = 'btn btn-ghost btn-sm';
+        cancel.textContent = '취소';
+        cancel.onclick = () => {
+          confirmDeleteMeetup = false;
+          renderManageWrap(meetup);
+        };
+        box.appendChild(ok);
+        box.appendChild(cancel);
+        wrap.appendChild(box);
+      }
+    }
+
+    function renderMembers(meetup) {
+      document.getElementById('memberCount').textContent = `${meetup.members.length}명`;
+      const list = document.getElementById('memberList');
+      list.innerHTML = '';
+
+      const remRow = document.getElementById('remainderSettingRow');
+      const ownerSel = document.getElementById('remainderOwnerSelect');
+      const unitSel = document.getElementById('roundingUnitSelect');
+
+      if (meetup.members.length === 0) {
+        list.innerHTML = '<span style="font-size:13px;color:var(--text-muted);">모임 인원을 추가해 주세요.</span>';
+        remRow.style.display = 'none';
+        return;
+      }
+
+      remRow.style.display = 'flex';
+      const curOwner = getRemainderOwner(meetup);
+      ownerSel.innerHTML = meetup.members
+        .map(m => `<option value="${escapeHtml(m)}"${m === curOwner ? ' selected' : ''}>${escapeHtml(m)} 부담</option>`)
+        .join('');
+      ownerSel.onchange = (e) => {
+        const m = getActiveMeetup();
+        m.remainderOwner = e.target.value;
+        saveMeetup(m);
+        renderAll();
+      };
+
+      unitSel.value = String(meetup.roundingUnit || 10);
+      unitSel.onchange = (e) => {
+        const m = getActiveMeetup();
+        m.roundingUnit = Number(e.target.value) || 10;
+        saveMeetup(m);
+        renderAll();
+      };
+
+      meetup.members.forEach(name => {
+        const chip = document.createElement('span');
+        chip.className = 'member-chip';
+        chip.textContent = name;
+        const x = document.createElement('button');
+        x.className = 'remove-x';
+        x.type = 'button';
+        x.title = `${name} 삭제`;
+        x.textContent = '×';
+        x.onclick = () => removeMember(name);
+        chip.appendChild(x);
+        list.appendChild(chip);
+      });
+    }
+
+    function removeMember(name) {
+      const meetup = getActiveMeetup();
+      meetup.members = meetup.members.filter(m => m !== name);
+      meetup.expenses.forEach(e => {
+        e.participants = (e.participants || []).filter(m => m !== name);
+        (e.exclusions || []).forEach(ex => {
+          ex.excluded = (ex.excluded || []).filter(m => m !== name);
+        });
+      });
+      saveMeetup(meetup);
+      renderAll();
+    }
+
+    function renderExpenses(meetup, calc) {
+      document.getElementById('expenseCount').textContent = `${meetup.expenses.length}건`;
+      const list = document.getElementById('expenseList');
+      list.innerHTML = '';
+
+      if (meetup.expenses.length === 0) {
+        list.innerHTML = '<div class="empty-state">아직 결제 내역이 없어요.<br>오른쪽 위 <b>+ 결제 추가</b>를 눌러 입력해 보세요.</div>';
+        return;
+      }
+
+      meetup.expenses.forEach(exp => {
+        const item = document.createElement('div');
+        item.className = 'expense-item';
+
+        const bd = calc.expenseBreakdowns[exp.id];
+        const parts = (exp.participants || []).filter(m => meetup.members.includes(m));
+
+        let exclHtml = '';
+        if (exp.exclusions && exp.exclusions.length > 0) {
+          exclHtml = '<div class="exclusion-tags">' + exp.exclusions.map(ex => {
+            const who = (ex.excluded && ex.excluded.length > 0) ? ex.excluded.join(', ') + ' 제외' : '제외 인원 없음';
+            return `<span class="exclusion-pill">🚫 ${escapeHtml(ex.label || '제외')} <b class="num-font">${formatWon(ex.amount)}</b> (${escapeHtml(who)})</span>`;
+          }).join('') + '</div>';
+        }
+
+        let summaryLine = '';
+        if (bd && bd.valid) {
+          const vals = Object.values(bd.perPerson);
+          const minV = Math.min(...vals);
+          const maxV = Math.max(...vals);
+          if (minV === maxV) {
+            summaryLine = `인당 <b class="num-font">${formatWon(minV)}</b>`;
+          } else {
+            summaryLine = `인당 <b class="num-font">${formatWon(minV)} ~ ${formatWon(maxV)}</b>`;
+          }
+        } else if (bd && bd.error) {
+          summaryLine = `<span style="color:var(--red);">⚠ ${escapeHtml(bd.error)}</span>`;
+        }
+
+        item.innerHTML = `
+          <div class="expense-top">
+            <div>
+              <div class="expense-name">${escapeHtml(exp.title)}</div>
+              <div class="expense-meta">
+                <span class="payer-tag">${escapeHtml(exp.payer || '미지정')} 결제</span>
+                <span>참여 ${parts.length}명</span>
+              </div>
+            </div>
+            <div class="expense-amount num-font">${formatWon(exp.amount)}</div>
+          </div>
+          <div class="expense-participants">
+            ${parts.map(p => `<span class="mini-tag">${escapeHtml(p)}</span>`).join('')}
+          </div>
+          ${exclHtml}
+          <div class="expense-actions">
+            <span class="per-person-hint">${summaryLine}</span>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-ghost btn-sm btn-edit">수정</button>
+              <button type="button" class="btn btn-danger-ghost btn-sm btn-del">삭제</button>
+            </div>
+          </div>
+        `;
+
+        item.querySelector('.btn-edit').onclick = () => openExpenseModal(exp.id);
+        item.querySelector('.btn-del').onclick = () => {
+          meetup.expenses = meetup.expenses.filter(e => e.id !== exp.id);
+          saveMeetup(meetup);
+          renderAll();
+          showToast('결제 건을 삭제했어요');
+        };
+
+        list.appendChild(item);
+      });
+    }
+
+    function renderReceipt(meetup, calc) {
+      const card = document.getElementById('receiptCard');
+      const totalSpent = (meetup.expenses || []).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+
+      let transfersHtml = '';
+      if (calc.transfers.length === 0) {
+        transfersHtml = '<div style="font-size:13px; color:var(--text-muted); padding: 8px 0;">주고받을 금액이 없어요.</div>';
+      } else {
+        transfersHtml = '<div class="transfer-list">' + calc.transfers.map(t => `
+          <div class="transfer-row">
+            <div class="transfer-who">
+              <span>${escapeHtml(t.from)}</span>
+              <span class="transfer-arrow">→</span>
+              <span>${escapeHtml(t.to)}</span>
+            </div>
+            <div class="transfer-amt num-font">${formatWon(t.amount)}</div>
+          </div>
+        `).join('') + '</div>';
+      }
+
+      const balancesHtml = meetup.members.length === 0
+        ? ''
+        : '<div class="balance-table">' + meetup.members.map(m => {
+            const p = calc.paid[m] || 0;
+            const o = calc.owed[m] || 0;
+            return `
+              <div class="balance-row">
+                <span class="balance-name">${escapeHtml(m)}</span>
+                <span class="balance-detail">
+                  부담 <b class="num-font" style="color:var(--text);">${formatWon(o)}</b>
+                  ${p > 0 ? ` · <span style="color:var(--blue);">결제 ${formatWon(p)}</span>` : ''}
+                </span>
+              </div>
+            `;
+          }).join('') + '</div>';
+
+      card.innerHTML = `
+        <div class="receipt-header">
+          <div class="receipt-label">${escapeHtml(meetup.title)} · 총 결제</div>
+          <div class="receipt-total num-font">${formatWon(totalSpent)}</div>
+          <div class="receipt-sub">${meetup.members.length}명 · ${meetup.expenses.length}건 정산</div>
+        </div>
+        <div class="receipt-body">
+          <div class="section-label">보낼 금액 요약</div>
+          ${transfersHtml}
+          <div class="section-label">인별 내역</div>
+          ${balancesHtml}
+          <button type="button" class="btn btn-primary" id="btnSaveImage" style="width:100%; margin-top:16px; padding:11px;">
+            📷 전체 정산 이미지로 저장
+          </button>
+          <div class="section-label" style="margin-top:14px;">공유용 정산 텍스트 (길게 눌러 복사)</div>
+          <pre id="shareTextBox" style="margin:0; padding:11px; border-radius:10px; background:var(--surface-muted); border:1px solid var(--border); font-family:var(--font-sans); font-size:12.5px; line-height:1.5; color:var(--text-secondary); white-space:pre-wrap; user-select:text; -webkit-user-select:text;"></pre>
+        </div>
+      `;
+
+      const lines = [
+        `[${meetup.title} 정산]`,
+        `총 지출: ${formatWon(totalSpent)}`,
+        ''
+      ];
+      if (calc.transfers.length > 0) {
+        lines.push('💸 송금 안내');
+        calc.transfers.forEach(t => {
+          lines.push(`• ${t.from} → ${t.to}: ${formatWon(t.amount)}`);
+        });
+        lines.push('');
+      }
+      lines.push('🧾 인별 부담 금액');
+      meetup.members.forEach(m => {
+        lines.push(`• ${m}: ${formatWon(calc.owed[m] || 0)}`);
+      });
+      document.getElementById('shareTextBox').textContent = lines.join('\n');
+      document.getElementById('btnSaveImage').onclick = () => downloadReceiptImage(meetup, calc, totalSpent);
+    }
+
+    function downloadReceiptImage(meetup, calc, totalSpent) {
+      const W = 720;
+      const PAD = 32;
+      const INNER_W = W - PAD * 2;
+      const SCALE = 2;
+
+      const fontSans = 'Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif';
+      const fontMono = '"JetBrains Mono", ui-monospace, monospace';
+
+      // Measure required height dynamically
+      const probe = document.createElement('canvas').getContext('2d');
+      function wrapTextLines(text, maxWidth, font) {
+        probe.font = font;
+        const words = String(text).split('');
+        const out = [];
+        let cur = '';
+        for (const ch of words) {
+          const next = cur + ch;
+          if (probe.measureText(next).width > maxWidth && cur) {
+            out.push(cur);
+            cur = ch;
+          } else {
+            cur = next;
+          }
+        }
+        if (cur) out.push(cur);
+        return out.length ? out : [''];
+      }
+
+      const HEADER_H = 144;
+      let bodyH = 28; // top pad
+
+      // Transfers
+      bodyH += 28; // section title
+      const transferRows = calc.transfers.length > 0 ? calc.transfers : null;
+      bodyH += transferRows ? transferRows.length * 54 + (transferRows.length - 1) * 8 : 36;
+      bodyH += 26;
+
+      // Members
+      bodyH += 28; // section title
+      const memberRows = meetup.members || [];
+      bodyH += memberRows.length > 0 ? memberRows.length * 44 + (memberRows.length - 1) * 6 : 32;
+      bodyH += 26;
+
+      // Expenses
+      bodyH += 28; // section title
+      const expenseLayouts = (meetup.expenses || []).map(exp => {
+        const parts = (exp.participants || []).filter(m => memberRows.includes(m));
+        const partLines = wrapTextLines('참여: ' + (parts.join(', ') || '없음'), INNER_W - 28, `500 18px ${fontSans}`);
+        const exclLines = (exp.exclusions || []).map(ex => {
+          const who = (ex.excluded && ex.excluded.length > 0) ? ex.excluded.join(', ') + ' 제외' : '제외 없음';
+          return `제외 · ${ex.label || '항목'} ${formatWon(ex.amount)} (${who})`;
+        });
+        const h = 58 + partLines.length * 24 + exclLines.length * 26 + 16;
+        return { exp, partLines, exclLines, h };
+      });
+
+      if (expenseLayouts.length > 0) {
+        bodyH += expenseLayouts.reduce((s, x) => s + x.h, 0) + (expenseLayouts.length - 1) * 10;
+      } else {
+        bodyH += 36;
+      }
+
+      bodyH += 44; // footer
+      const H = HEADER_H + bodyH;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = W * SCALE;
+      canvas.height = H * SCALE;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(SCALE, SCALE);
+
+      function roundRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      // Background
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+
+      // Header gradient
+      const grad = ctx.createLinearGradient(0, 0, W, HEADER_H);
+      grad.addColorStop(0, '#2563eb');
+      grad.addColorStop(1, '#1d4ed8');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, HEADER_H);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.font = `600 18px ${fontSans}`;
+      ctx.fillText(`${meetup.title} · 총 결제`, PAD, 44);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `700 40px ${fontMono}`;
+      ctx.fillText(formatWon(totalSpent), PAD, 94);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      ctx.font = `500 17px ${fontSans}`;
+      ctx.fillText(`${memberRows.length}명 · ${(meetup.expenses || []).length}건 정산`, PAD, 124);
+
+      let y = HEADER_H + 28;
+
+      // Section 1: Transfers
+      ctx.fillStyle = '#64748b';
+      ctx.font = `700 16px ${fontSans}`;
+      ctx.fillText('보낼 금액 요약', PAD, y);
+      y += 14;
+
+      if (!transferRows) {
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = `500 18px ${fontSans}`;
+        ctx.fillText('주고받을 금액이 없어요.', PAD, y + 22);
+        y += 36;
+      } else {
+        transferRows.forEach((t, idx) => {
+          roundRect(PAD, y, INNER_W, 54, 12);
+          ctx.fillStyle = '#eff6ff';
+          ctx.fill();
+          ctx.strokeStyle = '#bfdbfe';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = `700 20px ${fontSans}`;
+          ctx.fillText(`${t.from}  →  ${t.to}`, PAD + 16, y + 34);
+
+          ctx.fillStyle = '#2563eb';
+          ctx.font = `700 21px ${fontMono}`;
+          const amtStr = formatWon(t.amount);
+          const amtW = ctx.measureText(amtStr).width;
+          ctx.fillText(amtStr, W - PAD - 16 - amtW, y + 34);
+
+          y += 54 + (idx < transferRows.length - 1 ? 8 : 0);
+        });
+      }
+
+      y += 28;
+
+      // Section 2: Member balances
+      ctx.fillStyle = '#64748b';
+      ctx.font = `700 16px ${fontSans}`;
+      ctx.fillText('인별 부담 내역', PAD, y);
+      y += 14;
+
+      if (memberRows.length === 0) {
+        y += 32;
+      } else {
+        memberRows.forEach((m, idx) => {
+          roundRect(PAD, y, INNER_W, 44, 10);
+          ctx.fillStyle = '#f1f5f9';
+          ctx.fill();
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = `700 19px ${fontSans}`;
+          ctx.fillText(m, PAD + 14, y + 29);
+
+          const p = calc.paid[m] || 0;
+          const o = calc.owed[m] || 0;
+          const rightTxt = p > 0 ? `부담 ${formatWon(o)}  (결제 ${formatWon(p)})` : `부담 ${formatWon(o)}`;
+          ctx.fillStyle = '#334155';
+          ctx.font = `600 18px ${fontSans}`;
+          const rw = ctx.measureText(rightTxt).width;
+          ctx.fillText(rightTxt, W - PAD - 14 - rw, y + 29);
+
+          y += 44 + (idx < memberRows.length - 1 ? 6 : 0);
+        });
+      }
+
+      y += 28;
+
+      // Section 3: Expenses detail
+      ctx.fillStyle = '#64748b';
+      ctx.font = `700 16px ${fontSans}`;
+      ctx.fillText('결제 내역 상세', PAD, y);
+      y += 14;
+
+      if (expenseLayouts.length === 0) {
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = `500 18px ${fontSans}`;
+        ctx.fillText('결제 내역이 없어요.', PAD, y + 22);
+        y += 36;
+      } else {
+        expenseLayouts.forEach((item, idx) => {
+          roundRect(PAD, y, INNER_W, item.h, 12);
+          ctx.fillStyle = '#f8fafc';
+          ctx.fill();
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = `700 20px ${fontSans}`;
+          ctx.fillText(item.exp.title, PAD + 14, y + 30);
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = `700 20px ${fontMono}`;
+          const expAmt = formatWon(item.exp.amount);
+          const ew = ctx.measureText(expAmt).width;
+          ctx.fillText(expAmt, W - PAD - 14 - ew, y + 30);
+
+          ctx.fillStyle = '#475569';
+          ctx.font = `600 16px ${fontSans}`;
+          ctx.fillText(`${item.exp.payer || '미지정'} 결제`, PAD + 14, y + 53);
+
+          let ly = y + 78;
+          ctx.fillStyle = '#2563eb';
+          ctx.font = `500 17px ${fontSans}`;
+          item.partLines.forEach(line => {
+            ctx.fillText(line, PAD + 14, ly);
+            ly += 24;
+          });
+
+          ctx.fillStyle = '#dc2626';
+          ctx.font = `600 16px ${fontSans}`;
+          item.exclLines.forEach(line => {
+            ctx.fillText(line, PAD + 14, ly);
+            ly += 26;
+          });
+
+          y += item.h + (idx < expenseLayouts.length - 1 ? 10 : 0);
+        });
+      }
+
+      // Footer
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = `500 15px ${fontSans}`;
+      ctx.fillText('모임 정산 · 자동 N빵 계산기', PAD, H - 16);
+
+      const safeTitle = (meetup.title || '모임정산').replace(/[\\/:*?"<>|]/g, '_');
+      const dataUrl = canvas.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = `모임정산_${safeTitle}.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast('정산 이미지를 저장했어요!');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Add Member
+    document.getElementById('addMemberForm').onsubmit = (e) => {
+      e.preventDefault();
+      const input = document.getElementById('newMemberName');
+      const name = input.value.trim();
+      if (!name) return;
+      const meetup = getActiveMeetup();
+      if (meetup.members.includes(name)) {
+        showToast('이미 있는 이름이에요');
+        return;
+      }
+      meetup.members.push(name);
+      saveMeetup(meetup);
+      input.value = '';
+      renderAll();
+    };
+
+    // Meetup Modal
+    const meetupModal = document.getElementById('meetupModal');
+    let editingMeetupId = null;
+
+    document.getElementById('btnNewMeetup').onclick = () => {
+      editingMeetupId = null;
+      document.getElementById('meetupModalTitle').textContent = '새 모임 만들기';
+      document.getElementById('initialMembersField').style.display = 'block';
+      document.getElementById('meetupTitleInput').value = '';
+      document.getElementById('meetupMembersInput').value = '';
+      meetupModal.classList.add('open');
+      setTimeout(() => document.getElementById('meetupTitleInput').focus(), 50);
+    };
+
+    function openRenameMeetupModal(meetup) {
+      editingMeetupId = meetup.id;
+      document.getElementById('meetupModalTitle').textContent = '모임 이름 수정';
+      document.getElementById('initialMembersField').style.display = 'none';
+      document.getElementById('meetupTitleInput').value = meetup.title || '';
+      meetupModal.classList.add('open');
+      setTimeout(() => document.getElementById('meetupTitleInput').focus(), 50);
+    }
+
+    document.getElementById('closeMeetupModal').onclick = () => meetupModal.classList.remove('open');
+    meetupModal.onclick = (e) => { if (e.target === meetupModal) meetupModal.classList.remove('open'); };
+
+    document.getElementById('meetupForm').onsubmit = (e) => {
+      e.preventDefault();
+      const title = document.getElementById('meetupTitleInput').value.trim();
+      if (!title) return;
+
+      if (editingMeetupId) {
+        const target = loadMeetup(editingMeetupId);
+        if (target) {
+          target.title = title;
+          saveMeetup(target);
+        }
+        meetupModal.classList.remove('open');
+        renderAll();
+        showToast('모임 이름을 바꿨어요');
+        return;
+      }
+
+      const rawMembers = document.getElementById('meetupMembersInput').value;
+      const members = rawMembers
+        .split(',')
+        .map(s => s.trim())
+        .filter((s, idx, arr) => s && arr.indexOf(s) === idx);
+
+      const id = uid();
+      const newMeetup = { id, title, members, expenses: [] };
+      saveMeetup(newMeetup);
+      const order = loadOrder();
+      order.push(id);
+      saveOrder(order);
+      meetupModal.classList.remove('open');
+      setActiveMeetupId(id);
+      showToast('새 모임을 만들었어요');
+    };
+
+    // Expense Modal
+    const expenseModal = document.getElementById('expenseModal');
+    let editingExpenseId = null;
+    let draftParticipants = [];
+    let draftExclusions = [];
+
+    document.getElementById('btnAddExpense').onclick = () => openExpenseModal(null);
+    document.getElementById('closeExpenseModal').onclick = () => expenseModal.classList.remove('open');
+    expenseModal.onclick = (e) => { if (e.target === expenseModal) expenseModal.classList.remove('open'); };
+
+    function openExpenseModal(expId) {
+      const meetup = getActiveMeetup();
+      if (meetup.members.length === 0) {
+        showToast('먼저 참여 인원을 추가해 주세요');
+        return;
+      }
+
+      editingExpenseId = expId;
+      document.getElementById('expParticipantErr').style.display = 'none';
+      document.getElementById('expExclErr').style.display = 'none';
+
+      const payerSelect = document.getElementById('expPayer');
+      payerSelect.innerHTML = meetup.members.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+
+      if (expId) {
+        const exp = meetup.expenses.find(e => e.id === expId);
+        document.getElementById('expenseModalTitle').textContent = '결제 건 수정';
+        document.getElementById('expTitle').value = exp.title;
+        document.getElementById('expAmount').value = exp.amount;
+        if (meetup.members.includes(exp.payer)) payerSelect.value = exp.payer;
+        draftParticipants = (exp.participants || []).filter(m => meetup.members.includes(m));
+        draftExclusions = (exp.exclusions || []).map(ex => ({
+          label: ex.label || '',
+          amount: ex.amount || '',
+          excluded: [...(ex.excluded || [])]
+        }));
+      } else {
+        document.getElementById('expenseModalTitle').textContent = '결제 건 추가';
+        document.getElementById('expTitle').value = '';
+        document.getElementById('expAmount').value = '';
+        payerSelect.value = meetup.members[0];
+        draftParticipants = [...meetup.members];
+        draftExclusions = [];
+      }
+
+      renderModalParticipants();
+      renderModalExclusions();
+      expenseModal.classList.add('open');
+    }
+
+    function renderModalParticipants() {
+      const meetup = getActiveMeetup();
+      const wrap = document.getElementById('expParticipants');
+      wrap.innerHTML = '';
+
+      const allSelected = draftParticipants.length === meetup.members.length;
+      document.getElementById('btnToggleAllMembers').textContent = allSelected ? '전체 해제' : '전체 선택';
+
+      meetup.members.forEach(m => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isSel = draftParticipants.includes(m);
+        btn.className = 'select-chip' + (isSel ? ' selected' : '');
+        btn.textContent = (isSel ? '✓ ' : '') + m;
+        btn.onclick = () => {
+          if (draftParticipants.includes(m)) {
+            draftParticipants = draftParticipants.filter(x => x !== m);
+            draftExclusions.forEach(ex => {
+              ex.excluded = ex.excluded.filter(x => x !== m);
+            });
+          } else {
+            draftParticipants.push(m);
+          }
+          renderModalParticipants();
+          renderModalExclusions();
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    document.getElementById('btnToggleAllMembers').onclick = () => {
+      const meetup = getActiveMeetup();
+      if (draftParticipants.length === meetup.members.length) {
+        draftParticipants = [];
+      } else {
+        draftParticipants = [...meetup.members];
+      }
+      renderModalParticipants();
+      renderModalExclusions();
+    };
+
+    document.getElementById('btnAddExcl').onclick = () => {
+      draftExclusions.push({ label: '술값', amount: '', excluded: [] });
+      renderModalExclusions();
+    };
+
+    function renderModalExclusions() {
+      const box = document.getElementById('exclContainer');
+      if (draftExclusions.length === 0) {
+        box.innerHTML = '<div style="font-size:12.5px; color:var(--text-muted); padding: 6px 2px;">예: 술값 30,000원 입력 후 안 마신 친구만 선택하면 나머지가 나눠 내요.</div>';
+        return;
+      }
+
+      box.innerHTML = '<div class="excl-box"></div>';
+      const inner = box.firstChild;
+
+      draftExclusions.forEach((ex, idx) => {
+        const row = document.createElement('div');
+        row.className = 'excl-row';
+
+        const inputs = document.createElement('div');
+        inputs.className = 'excl-inputs';
+
+        const lblInput = document.createElement('input');
+        lblInput.type = 'text';
+        lblInput.placeholder = '항목 (예: 술값)';
+        lblInput.value = ex.label;
+        lblInput.oninput = (e) => { ex.label = e.target.value; };
+
+        const amtInput = document.createElement('input');
+        amtInput.type = 'number';
+        amtInput.className = 'num-font';
+        amtInput.placeholder = '금액';
+        amtInput.min = '0';
+        amtInput.value = ex.amount;
+        amtInput.oninput = (e) => { ex.amount = e.target.value; };
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn btn-danger-ghost btn-sm';
+        delBtn.textContent = '삭제';
+        delBtn.onclick = () => {
+          draftExclusions.splice(idx, 1);
+          renderModalExclusions();
+        };
+
+        inputs.appendChild(lblInput);
+        inputs.appendChild(amtInput);
+        inputs.appendChild(delBtn);
+        row.appendChild(inputs);
+
+        const whoLabel = document.createElement('div');
+        whoLabel.style.fontSize = '12px';
+        whoLabel.style.color = 'var(--text-secondary)';
+        whoLabel.textContent = '이 금액에서 제외할 사람 (안 먹은 사람 선택):';
+        row.appendChild(whoLabel);
+
+        const whoWrap = document.createElement('div');
+        whoWrap.className = 'chip-wrap';
+        if (draftParticipants.length === 0) {
+          whoWrap.innerHTML = '<span style="font-size:12px;color:var(--text-muted);">먼저 위에서 참여 인원을 선택해 주세요.</span>';
+        } else {
+          draftParticipants.forEach(m => {
+            const c = document.createElement('button');
+            c.type = 'button';
+            const isExcl = ex.excluded.includes(m);
+            c.className = 'select-chip' + (isExcl ? ' excluded' : '');
+            c.textContent = (isExcl ? '제외 · ' : '') + m;
+            c.onclick = () => {
+              if (ex.excluded.includes(m)) {
+                ex.excluded = ex.excluded.filter(x => x !== m);
+              } else {
+                ex.excluded.push(m);
+              }
+              renderModalExclusions();
+            };
+            whoWrap.appendChild(c);
+          });
+        }
+        row.appendChild(whoWrap);
+        inner.appendChild(row);
+      });
+    }
+
+    document.getElementById('expenseForm').onsubmit = (e) => {
+      e.preventDefault();
+      const title = document.getElementById('expTitle').value.trim();
+      const amount = Number(document.getElementById('expAmount').value);
+      const payer = document.getElementById('expPayer').value;
+
+      const pErr = document.getElementById('expParticipantErr');
+      const eErr = document.getElementById('expExclErr');
+      pErr.style.display = 'none';
+      eErr.style.display = 'none';
+
+      if (draftParticipants.length === 0) {
+        pErr.style.display = 'block';
+        return;
+      }
+
+      const cleanExcls = [];
+      let exclTotal = 0;
+      for (const ex of draftExclusions) {
+        const amt = Number(ex.amount) || 0;
+        if (amt <= 0) continue;
+        exclTotal += amt;
+        const remaining = draftParticipants.filter(m => !ex.excluded.includes(m));
+        if (remaining.length === 0) {
+          eErr.textContent = `"${ex.label || '제외 항목'}"을 전부 제외하면 부담할 사람이 없어요.`;
+          eErr.style.display = 'block';
+          return;
+        }
+        cleanExcls.push({
+          label: (ex.label || '제외 항목').trim(),
+          amount: amt,
+          excluded: [...ex.excluded]
+        });
+      }
+
+      if (exclTotal > amount) {
+        eErr.textContent = '제외 금액 합계가 총 결제 금액보다 클 수 없어요.';
+        eErr.style.display = 'block';
+        return;
+      }
+
+      const meetup = getActiveMeetup();
+      const payload = {
+        id: editingExpenseId || uid(),
+        title,
+        amount,
+        payer,
+        participants: [...draftParticipants],
+        exclusions: cleanExcls
+      };
+
+      if (editingExpenseId) {
+        const idx = meetup.expenses.findIndex(x => x.id === editingExpenseId);
+        if (idx >= 0) meetup.expenses[idx] = payload;
+      } else {
+        meetup.expenses.push(payload);
+      }
+
+      saveMeetup(meetup);
+      expenseModal.classList.remove('open');
+      renderAll();
+      showToast(editingExpenseId ? '결제 건을 수정했어요' : '결제 건을 추가했어요');
+    };
+
+    renderAll();
+  </script>
+</body>
+</html>
