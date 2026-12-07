@@ -1437,7 +1437,8 @@
         if (!m) return;
         const members = m.members || [];
         const expenses = m.expenses || [];
-        const letter = String(m.title || '모').trim().charAt(0) || '모';
+        const firstChar = String(m.title || '').trim().charAt(0);
+        const letter = /[가-힣a-zA-Z]/.test(firstChar) ? firstChar : '모';
 
         const card = document.createElement('button');
         card.type = 'button';
