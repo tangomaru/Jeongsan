@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>모임 정산</title>
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="모임 정산" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -736,6 +738,47 @@
       font-size: 12px;
       margin-top: 4px;
     }
+
+    /* Confirm dialog */
+    .confirm-sheet {
+      max-width: 400px;
+      padding: 20px;
+    }
+
+    .confirm-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0 0 8px;
+    }
+
+    .confirm-msg {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      margin: 0;
+      word-break: keep-all;
+    }
+
+    .confirm-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .confirm-actions .btn {
+      flex: 1;
+      padding: 12px;
+      font-size: 14px;
+    }
+
+    .btn-danger {
+      background: var(--red);
+      color: #ffffff;
+    }
+
+    .btn-danger:hover {
+      background: #b91c1c;
+    }
   </style>
 </head>
 <body>
@@ -870,6 +913,18 @@
     </div>
   </div>
 
+  <!-- Confirm Modal -->
+  <div class="modal-backdrop" id="confirmModal" style="z-index: 300;">
+    <div class="modal-sheet confirm-sheet">
+      <h3 class="confirm-title" id="confirmTitle">삭제할까요?</h3>
+      <p class="confirm-msg" id="confirmMsg"></p>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-ghost" id="confirmCancelBtn">취소</button>
+        <button type="button" class="btn btn-danger" id="confirmOkBtn">삭제</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -891,6 +946,32 @@
       clearTimeout(showToast._t);
       showToast._t = setTimeout(() => el.classList.remove('show'), 2000);
     }
+
+    // In-page confirmation dialog (the app shows no browser dialog)
+    let pendingConfirm = null;
+
+    function openConfirm(opts, onConfirm) {
+      document.getElementById('confirmTitle').textContent = opts.title || '확인';
+      document.getElementById('confirmMsg').textContent = opts.message || '';
+      document.getElementById('confirmOkBtn').textContent = opts.okLabel || '삭제';
+      pendingConfirm = typeof onConfirm === 'function' ? onConfirm : null;
+      document.getElementById('confirmModal').classList.add('open');
+    }
+
+    function closeConfirm() {
+      pendingConfirm = null;
+      document.getElementById('confirmModal').classList.remove('open');
+    }
+
+    document.getElementById('confirmCancelBtn').onclick = closeConfirm;
+    document.getElementById('confirmOkBtn').onclick = () => {
+      const action = pendingConfirm;
+      closeConfirm();
+      if (action) action();
+    };
+    document.getElementById('confirmModal').onclick = (e) => {
+      if (e.target === document.getElementById('confirmModal')) closeConfirm();
+    };
 
     function loadOrder() {
       try {
@@ -1247,10 +1328,19 @@
         x.type = 'button';
         x.title = `${name} 삭제`;
         x.textContent = '×';
-        x.onclick = () => removeMember(name);
+        x.onclick = () => confirmRemoveMember(name);
         chip.appendChild(x);
         list.appendChild(chip);
       });
+    }
+
+    function confirmRemoveMember(name) {
+      const meetup = getActiveMeetup();
+      const payerCount = (meetup.expenses || []).filter(e => e.payer === name).length;
+      const message = payerCount > 0
+        ? `"${name}"님은 결제 내역 ${payerCount}건의 결제자예요. 삭제하면 해당 결제 내역의 정산이 빠질 수 있습니다. 정말 삭제할까요?`
+        : `"${name}"님을 모임 인원에서 삭제할까요?`;
+      openConfirm({ title: '인원 삭제', message, okLabel: '삭제' }, () => removeMember(name));
     }
 
     function removeMember(name) {
@@ -1331,10 +1421,18 @@
 
         item.querySelector('.btn-edit').onclick = () => openExpenseModal(exp.id);
         item.querySelector('.btn-del').onclick = () => {
-          meetup.expenses = meetup.expenses.filter(e => e.id !== exp.id);
-          saveMeetup(meetup);
-          renderAll();
-          showToast('결제 건을 삭제했어요');
+          openConfirm({
+            title: '결제 내역 삭제',
+            message: `"${exp.title}"(${formatWon(exp.amount)}) 결제 내역을 삭제할까요?`,
+            okLabel: '삭제'
+          }, () => {
+            const current = getActiveMeetup();
+            if (!current) return;
+            current.expenses = current.expenses.filter(e => e.id !== exp.id);
+            saveMeetup(current);
+            renderAll();
+            showToast('결제 건을 삭제했어요');
+          });
         };
 
         list.appendChild(item);
